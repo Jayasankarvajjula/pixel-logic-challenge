@@ -37,6 +37,8 @@
   --color-pixel-on: var(--pixel-on);
   --color-pixel-off: var(--pixel-off);
   --color-success: var(--success);
+  --color-primary-glow: var(--primary-glow);
+  --color-orb: var(--orb);
   --color-success-soft: var(--success-soft);
   --color-destructive-soft: var(--destructive-soft);
   --shadow-glow: var(--shadow-glow);
@@ -84,6 +86,12 @@
 
 :root {
   color-scheme: dark;
+  --primary-glow: oklch(0.86 0.15 185);
+  --orb: oklch(0.6 0.22 295);
+  --gradient-brand: linear-gradient(120deg, var(--pixel-on), var(--primary-glow));
+  --shadow-card:
+    0 0 0 1px oklch(1 0 0 / 6%), 0 30px 80px -20px oklch(0 0 0 / 70%),
+    0 0 90px -30px color-mix(in oklab, var(--pixel-on) 45%, transparent);
   --grid-line: oklch(1 0 0 / 3.5%);
   --destructive-soft: color-mix(in oklab, var(--destructive) 16%, transparent);
   --success-soft: color-mix(in oklab, var(--success) 16%, transparent);
@@ -165,6 +173,50 @@
 @theme {
   --animate-pop: pop 0.45s ease-out both;
   --animate-rise: rise 0.25s ease-out both;
+  --animate-intro-pixel: intro-pixel 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-intro-title: rise 0.5s ease-out 0.85s both;
+  --animate-intro-out: intro-out 0.45s ease-in 1.6s forwards;
+  --animate-card-in: card-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.7s both;
+  --animate-tile-in: tile-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-float: float 16s ease-in-out infinite alternate;
+  --animate-burst: burst 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  --animate-sheen: sheen 6s linear infinite;
+
+  @keyframes intro-pixel {
+    from { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  @keyframes intro-out {
+    to { opacity: 0; visibility: hidden; transform: scale(1.08); }
+  }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(28px) scale(0.96); filter: blur(8px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  @keyframes tile-in {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes float {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(6vw, -5vh) scale(1.15); }
+  }
+
+  @keyframes burst {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+    to {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(200deg);
+    }
+  }
+
+  @keyframes sheen {
+    to { background-position: 200% center; }
+  }
 
   @keyframes pop {
     0% { transform: scale(1); }
@@ -184,6 +236,63 @@
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: auto, 32px 32px, 32px 32px;
+}
+
+@utility text-gradient-brand {
+  background-image: linear-gradient(
+    100deg,
+    var(--pixel-on) 0%,
+    var(--primary-glow) 35%,
+    var(--foreground) 50%,
+    var(--primary-glow) 65%,
+    var(--pixel-on) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-brand {
+  background-image: var(--gradient-brand);
+}
+
+@utility glass-card {
+  background-color: color-mix(in oklab, var(--card) 72%, transparent);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-card);
+}
+
+@utility tile-on {
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--pixel-on) 80%, white),
+    var(--pixel-on) 55%,
+    color-mix(in oklab, var(--pixel-on) 85%, black)
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 45%),
+    0 0 26px -4px color-mix(in oklab, var(--pixel-on) 70%, transparent);
+}
+
+@utility tile-off {
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--pixel-off) 88%, white),
+    color-mix(in oklab, var(--pixel-off) 80%, black)
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 10%),
+    inset 0 -3px 0 oklch(0 0 0 / 22%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 @layer base {
