@@ -43,3 +43,15 @@ export function toggleCell(grid: readonly boolean[], index: number): boolean[] {
 export function matchesPattern(grid: readonly boolean[], target: readonly boolean[]): boolean {
   return grid.length === target.length && grid.every((value, i) => value === target[i]);
 }
+
+/** A player has completed the puzzle only once every pattern is solved. */
+export function isComplete(solved: readonly number[]): boolean {
+  return PATTERNS.every((_, index) => solved.includes(index));
+}
+
+export const MAX_NAME_LENGTH = 30;
+
+/** Tidies a typed name: trims it, collapses repeated spaces and caps its length. */
+export function cleanName(raw: string): string {
+  return raw.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH).trim();
+}
