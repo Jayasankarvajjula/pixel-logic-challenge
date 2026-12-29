@@ -32,6 +32,12 @@
  */
 
 @theme inline {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-pixel-on: var(--pixel-on);
+  --color-pixel-off: var(--pixel-off);
+  --color-success: var(--success);
+  --shadow-glow: var(--shadow-glow);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -75,26 +81,31 @@
 }
 
 :root {
+  color-scheme: dark;
+  --pixel-on: oklch(0.8 0.19 150);
+  --pixel-off: oklch(0.42 0.012 262);
+  --success: oklch(0.8 0.19 150);
+  --shadow-glow: 0 0 24px -4px color-mix(in oklab, var(--pixel-on) 60%, transparent);
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.17 0.02 262);
+  --foreground: oklch(0.96 0.01 250);
+  --card: oklch(0.215 0.024 262);
+  --card-foreground: oklch(0.96 0.01 250);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
+  --primary: oklch(0.8 0.19 150);
+  --primary-foreground: oklch(0.18 0.03 160);
+  --secondary: oklch(0.28 0.025 262);
+  --secondary-foreground: oklch(0.96 0.01 250);
+  --muted: oklch(0.26 0.022 262);
+  --muted-foreground: oklch(0.7 0.025 258);
+  --accent: oklch(0.3 0.028 262);
+  --accent-foreground: oklch(0.96 0.01 250);
+  --destructive: oklch(0.68 0.21 24);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.8 0.19 150);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
