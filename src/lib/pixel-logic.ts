@@ -1,17 +1,36 @@
 export const GRID_SIZE = 4;
 export const CELL_COUNT = GRID_SIZE * GRID_SIZE;
 
-// Predefined solution: an "X" across both diagonals.
-// 1 0 0 1
-// 0 1 1 0
-// 0 1 1 0
-// 1 0 0 1
-export const TARGET_PATTERN: readonly boolean[] = [
-  true, false, false, true,
-  false, true, true, false,
-  false, true, true, false,
-  true, false, false, true,
+export type Pattern = {
+  name: string;
+  cells: readonly boolean[];
+};
+
+// Each pattern is drawn row by row: "#" is a lit square, "." is an unlit one.
+function pattern(name: string, rows: [string, string, string, string]): Pattern {
+  return { name, cells: [...rows.join("")].map((char) => char === "#") };
+}
+
+const FIRST_PATTERN = pattern("Cross", ["#..#", ".##.", ".##.", "#..#"]);
+
+export const PATTERNS: readonly Pattern[] = [
+  FIRST_PATTERN,
+  pattern("Frame", ["####", "#..#", "#..#", "####"]),
+  pattern("Checkerboard", ["#.#.", ".#.#", "#.#.", ".#.#"]),
+  pattern("Plus", [".##.", "####", "####", ".##."]),
+  pattern("Diagonal", ["#...", ".#..", "..#.", "...#"]),
+  pattern("Stripes", ["####", "....", "####", "...."]),
+  pattern("Corners", ["#..#", "....", "....", "#..#"]),
+  pattern("Corner piece", ["#...", "#...", "#...", "####"]),
 ];
+
+export function getPattern(index: number): Pattern {
+  return PATTERNS[index] ?? FIRST_PATTERN;
+}
+
+export function nextPatternIndex(index: number): number {
+  return (index + 1) % PATTERNS.length;
+}
 
 export function emptyGrid(): boolean[] {
   return Array.from({ length: CELL_COUNT }, () => false);
@@ -21,9 +40,6 @@ export function toggleCell(grid: readonly boolean[], index: number): boolean[] {
   return grid.map((value, i) => (i === index ? !value : value));
 }
 
-export function matchesPattern(
-  grid: readonly boolean[],
-  pattern: readonly boolean[] = TARGET_PATTERN,
-): boolean {
-  return grid.length === pattern.length && grid.every((value, i) => value === pattern[i]);
+export function matchesPattern(grid: readonly boolean[], target: readonly boolean[]): boolean {
+  return grid.length === target.length && grid.every((value, i) => value === target[i]);
 }

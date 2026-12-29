@@ -1,14 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { TARGET_PATTERN, emptyGrid, matchesPattern, toggleCell } from "@/lib/pixel-logic";
+import {
+  CELL_COUNT,
+  PATTERNS,
+  emptyGrid,
+  getPattern,
+  matchesPattern,
+  nextPatternIndex,
+  toggleCell,
+} from "@/lib/pixel-logic";
 
 describe("pixel logic", () => {
-  it("accepts a selection equal to the predefined pattern", () => {
-    expect(matchesPattern([...TARGET_PATTERN])).toBe(true);
+  it("accepts a selection equal to the current pattern", () => {
+    for (const { cells } of PATTERNS) {
+      expect(matchesPattern([...cells], cells)).toBe(true);
+    }
   });
 
   it("rejects an empty grid and a selection that is one square off", () => {
-    expect(matchesPattern(emptyGrid())).toBe(false);
-    expect(matchesPattern(toggleCell(TARGET_PATTERN, 1))).toBe(false);
+    for (const { cells } of PATTERNS) {
+      expect(matchesPattern(emptyGrid(), cells)).toBe(false);
+      expect(matchesPattern(toggleCell(cells, 1), cells)).toBe(false);
+    }
+  });
+
+  it("rejects the answer to a different pattern", () => {
+    expect(matchesPattern([...getPattern(0).cells], getPattern(1).cells)).toBe(false);
+  });
+
+  it("offers several distinct 4×4 patterns and cycles through them", () => {
+    expect(PATTERNS.length).toBeGreaterThan(1);
+    const keys = PATTERNS.map(({ cells }) => cells.map(Number).join(""));
+    expect(new Set(keys).size).toBe(PATTERNS.length);
+    expect(keys.every((key) => key.length === CELL_COUNT)).toBe(true);
+    expect(nextPatternIndex(0)).toBe(1);
+    expect(nextPatternIndex(PATTERNS.length - 1)).toBe(0);
   });
 
   it("toggles a square on and off", () => {

@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Lightbulb, RotateCcw, X } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, RotateCcw, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
 
-import { GRID_SIZE, TARGET_PATTERN, emptyGrid, matchesPattern, toggleCell } from "@/lib/pixel-logic";
+import {
+  GRID_SIZE,
+  PATTERNS,
+  emptyGrid,
+  getPattern,
+  matchesPattern,
+  nextPatternIndex,
+  toggleCell,
+} from "@/lib/pixel-logic";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,6 +41,8 @@ function Index() {
   const [grid, setGrid] = useState<boolean[]>(emptyGrid);
   const [result, setResult] = useState<Result>(null);
   const [showHint, setShowHint] = useState(false);
+  const [patternIndex, setPatternIndex] = useState(0);
+  const pattern = getPattern(patternIndex);
   const gridRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -46,7 +56,7 @@ function Index() {
   }
 
   function handleCheck() {
-    const correct = matchesPattern(grid);
+    const correct = matchesPattern(grid, pattern.cells);
     setResult(correct ? "correct" : "wrong");
     if (!correct && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gridRef.current?.animate(
@@ -66,6 +76,13 @@ function Index() {
   function handleReset() {
     setGrid(emptyGrid());
     setResult(null);
+  }
+
+  function handleNextPattern() {
+    setPatternIndex(nextPatternIndex);
+    setGrid(emptyGrid());
+    setResult(null);
+    setShowHint(false);
   }
 
   function handleGridKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -88,13 +105,13 @@ function Index() {
       <section className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl sm:p-8">
         <header className="text-center">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            4 × 4 puzzle
+            Pattern {patternIndex + 1} of {PATTERNS.length}
           </p>
           <h1 className="mt-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             Pixel <span className="text-primary">Logic</span>
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Light up the squares that match the hidden pattern, then press Check.
+            Each round hides a different pattern. Light up the matching squares, then press Check.
           </p>
         </header>
 
@@ -159,12 +176,13 @@ function Index() {
               className="grid size-16 shrink-0 gap-1"
               style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, minmax(0, 1fr))` }}
             >
-              {TARGET_PATTERN.map((on, index) => (
+              {pattern.cells.map((on, index) => (
                 <span key={index} className={`rounded-sm ${on ? "bg-pixel-on" : "bg-pixel-off"}`} />
               ))}
             </div>
             <p className="min-w-0 text-sm text-muted-foreground">
-              This is the pattern to copy. Green squares should be lit, gray ones left off.
+              <span className="font-bold text-foreground">{pattern.name}.</span> Copy this
+              pattern: green squares lit, gray ones left off.
             </p>
           </div>
         )}
@@ -188,6 +206,19 @@ function Index() {
             Reset
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={handleNextPattern}
+          className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-base font-bold transition active:scale-[0.98] ${focusRing} ${
+            result === "correct"
+              ? "border-transparent bg-primary text-primary-foreground shadow-glow hover:brightness-110"
+              : "border-border bg-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          }`}
+        >
+          {result === "correct" ? "Next pattern" : "Skip to next pattern"}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
 
         <div className="mt-6 flex h-12 items-center justify-center" aria-live="polite">
           {result === "correct" && (
